@@ -7,9 +7,10 @@ import {
   Body,
   Param,
   UseGuards,
+  Query,
 } from '@nestjs/common';
-import { WebhooksService } from './webhooks.service';
-import { CreateWebhookDto, UpdateWebhookDto } from './dto/webhooks.dto';
+import { WebhooksService } from './services/webhooks.service';
+import { CreateWebhookDto, UpdateWebhookDto, TestWebhookDto, WebhookEvent } from './dto/webhook.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('webhooks')
@@ -22,9 +23,9 @@ export class WebhooksController {
     return this.webhooksService.create(dto);
   }
 
-  @Get()
-  async findAll() {
-    return this.webhooksService.findAll();
+  @Get('tenant/:tenantId')
+  async findAllByTenant(@Param('tenantId') tenantId: string) {
+    return this.webhooksService.findAllByTenant(tenantId);
   }
 
   @Get(':id')
@@ -42,13 +43,22 @@ export class WebhooksController {
     return this.webhooksService.remove(id);
   }
 
-  @Post(':id/test')
-  async test(@Param('id') id: string) {
-    return this.webhooksService.test(id);
+  @Post('trigger')
+  async trigger(
+    @Query('event') event: WebhookEvent,
+    @Body() payload: Record<string, any>,
+    @Query('tenantId') tenantId: string,
+  ) {
+    return this.webhooksService.trigger(event, payload, tenantId);
   }
 
-  @Get('logs/:webhookId')
-  async getLogs(@Param('webhookId') webhookId: string) {
-    return this.webhooksService.getLogs(webhookId);
+  @Get(':webhookId/deliveries')
+  async getDeliveries(@Param('webhookId') webhookId: string) {
+    return this.webhooksService.getDeliveries(webhookId);
+  }
+
+  @Post('deliveries/:deliveryId/redeliver')
+  async redeliver(@Param('deliveryId') deliveryId: string) {
+    return this.webhooksService.redeliver(deliveryId);
   }
 }

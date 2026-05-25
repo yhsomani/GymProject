@@ -114,3 +114,258 @@ model AuditLog {
   
   timestamp   DateTime @default(now())
 }
+
+// -----------------------------------------
+// Memberships & Team Management
+// -----------------------------------------
+
+model Membership {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  userId      String
+  userEmail   String
+  role        String   @default("MEMBER") // OWNER, ADMIN, MEMBER, VIEWER
+  status      String   @default("ACTIVE") // ACTIVE, PENDING, REVOKED
+  
+  invitedBy   String?
+  invitedAt   DateTime?
+  joinedAt    DateTime?
+  revokedAt   DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([tenantId, userEmail])
+}
+
+// -----------------------------------------
+// Webhooks System
+// -----------------------------------------
+
+model Webhook {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  url         String
+  secret      String
+  events      String[] // Array of event types to subscribe
+  isActive    Boolean  @default(true)
+  description String?
+  
+  deliveries  WebhookDelivery[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WebhookDelivery {
+  id          String   @id @default(uuid())
+  webhookId   String
+  webhook     Webhook  @relation(fields: [webhookId], references: [id])
+  
+  eventType   String
+  payload     Json
+  statusCode  Int?
+  response    String?
+  attempts    Int      @default(0)
+  status      String   @default("PENDING") // PENDING, SUCCESS, FAILED
+  
+  createdAt   DateTime @default(now())
+  deliveredAt DateTime?
+}
+
+// -----------------------------------------
+// Analytics & Metrics
+// -----------------------------------------
+
+model AnalyticsEvent {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  eventName   String
+  category    String   // PAGE_VIEW, USER_ACTION, SYSTEM_EVENT
+  properties  Json?
+  
+  userId      String?
+  sessionId   String?
+  ipAddress   String?
+  userAgent   String?
+  
+  timestamp   DateTime @default(now())
+  
+  @@index([tenantId, eventName, timestamp])
+}
+
+model Dashboard {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  name        String
+  type        String   // CUSTOM, PRESET
+  widgets     Json     // Widget configurations
+  
+  isPublic    Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// -----------------------------------------
+// Authentication Enhancements (MFA, SSO, Passkeys)
+// -----------------------------------------
+
+model MfaSecret {
+  id          String   @id @default(uuid())
+  userId      String
+  tenantId    String
+  
+  secret      String
+  backupCodes String[]
+  isEnabled   Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([userId])
+}
+
+model SsoProvider {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  providerType String  // SAML, OIDC, GOOGLE, MICROSOFT
+  name        String
+  clientId    String
+  clientSecret String
+  issuerUrl   String?
+  ssoUrl      String?
+  certificate String?
+  isActive    Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Passkey {
+  id          String   @id @default(uuid())
+  userId      String
+  tenantId    String
+  
+  credentialId String
+  publicKey   String
+  counter     Int      @default(0)
+  deviceType  String   // PLATFORM, CROSS_PLATFORM
+  name        String   // User-friendly device name
+  
+  createdAt   DateTime @default(now())
+  lastUsedAt  DateTime?
+  
+  @@unique([credentialId])
+}
+
+// -----------------------------------------
+// CMS Enhancements (Blocks, Workflows, Scheduling)
+// -----------------------------------------
+
+model CmsBlock {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  type        String   // HERO, PRICING, FEATURES, TESTIMONIAL, FAQ
+  content     Json
+  name        String
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CmsWorkflow {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  pageId      String
+  status      String   @default("DRAFT") // DRAFT, IN_REVIEW, APPROVED, PUBLISHED, SCHEDULED
+  
+  currentStage String
+  approvers   String[] // User IDs who need to approve
+  
+  scheduledPublishAt DateTime?
+  publishedAt DateTime?
+  publishedBy String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// -----------------------------------------
+// Notifications System
+// -----------------------------------------
+
+model Notification {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  userId      String
+  type        String   // EMAIL, SMS, WHATSAPP, PUSH, IN_APP
+  template    String
+  subject     String?
+  body        String
+  data        Json?
+  
+  status      String   @default("PENDING") // PENDING, SENT, DELIVERED, FAILED
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  failedAt    DateTime?
+  errorMessage String?
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([tenantId, userId, status])
+}
+
+model NotificationTemplate {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  
+  name        String
+  type        String   // EMAIL, SMS, WHATSAPP
+  subject     String?
+  body        String
+  variables   String[] // Template variables
+  
+  isActive    Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// -----------------------------------------
+// Domain Events & Outbox Pattern
+// -----------------------------------------
+
+model DomainEvent {
+  id          String   @id @default(uuid())
+  aggregateId String
+  aggregateType String
+  eventType   String
+  payload     Json
+  metadata    Json?
+  
+  processed   Boolean  @default(false)
+  error       String?
+  
+  createdAt   DateTime @default(now())
+  processedAt DateTime?
+  
+  @@index([processed, createdAt])
+}

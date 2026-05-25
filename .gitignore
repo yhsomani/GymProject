@@ -1,55 +1,21 @@
 ```
 # Dependencies
 node_modules/
-**/node_modules/
+.pnpm-store/
+.npm/
+.yarn/
 
 # Build outputs
 dist/
-**/dist/
 build/
-**/build/
-target/
-**/target/
-
-# TypeScript/JavaScript
-*.tsbuildinfo
-*.js.map
-*.jsx.map
-*.ts.map
-
-# Python (if present)
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-env/
-venv/
-.venv/
-.ENV
-**/venv/
-**/.venv/
-
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
+coverage/
+.nyc_output/
+.eslintcache
 
 # Environment variables
 .env
 .env.local
 .env.*
-!env.example
 
 # IDE specific
 .vscode/
@@ -57,11 +23,35 @@ Thumbs.db
 *.swp
 *.swo
 
-# Test and coverage
-coverage/
-**/coverage/
-.nyc_output/
-*.lcov
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Python specific (if applicable)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+ENV/
+
+# TypeScript/Node specific
+*.tsbuildinfo
+.next/
+nuxt/dist/
+
+# Database
+*.db
+*.db-journal
 
 # Temporary files
 *.tmp

@@ -6,10 +6,13 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   UseGuards,
+  Request,
 } from '@nestjs/common';
-import { MembershipsService } from './memberships.service';
-import { CreateMembershipPlanDto, UpdateMembershipPlanDto, CreateMemberDto, UpdateMemberDto } from './dto/memberships.dto';
+import { MembershipsService } from './services/memberships.service';
+import { CreateMembershipDto, UpdateMembershipDto, InviteMemberDto } from './dto/membership.dto';
+import { MembershipGuard } from './guards/membership.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('memberships')
@@ -17,60 +20,43 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
 
-  // Membership Plans
-  @Post('plans')
-  async createPlan(@Body() dto: CreateMembershipPlanDto) {
-    return this.membershipsService.createPlan(dto);
+  @Post()
+  async create(@Body() dto: CreateMembershipDto) {
+    return this.membershipsService.create(dto);
   }
 
-  @Get('plans')
-  async findAllPlans() {
-    return this.membershipsService.findAllPlans();
+  @Post(':tenantId/invite')
+  async invite(@Param('tenantId') tenantId: string, @Body() dto: InviteMemberDto) {
+    return this.membershipsService.invite(dto, tenantId);
   }
 
-  @Get('plans/:id')
-  async findPlan(@Param('id') id: string) {
-    return this.membershipsService.findPlan(id);
+  @Get('tenant/:tenantId')
+  async findAllByTenant(@Param('tenantId') tenantId: string) {
+    return this.membershipsService.findAllByTenant(tenantId);
   }
 
-  @Put('plans/:id')
-  async updatePlan(@Param('id') id: string, @Body() dto: UpdateMembershipPlanDto) {
-    return this.membershipsService.updatePlan(id, dto);
+  @Get('user/:userId')
+  async findAllByUser(@Param('userId') userId: string) {
+    return this.membershipsService.findAllByUser(userId);
   }
 
-  @Delete('plans/:id')
-  async deletePlan(@Param('id') id: string) {
-    return this.membershipsService.deletePlan(id);
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    return this.membershipsService.findOne(id);
   }
 
-  // Members
-  @Post('members')
-  async createMember(@Body() dto: CreateMemberDto) {
-    return this.membershipsService.createMember(dto);
+  @Put(':id')
+  async update(@Param('id') id: string, @Body() dto: UpdateMembershipDto) {
+    return this.membershipsService.update(id, dto);
   }
 
-  @Get('members')
-  async findAllMembers() {
-    return this.membershipsService.findAllMembers();
+  @Delete(':id')
+  async remove(@Param('id') id: string) {
+    return this.membershipsService.remove(id);
   }
 
-  @Get('members/:id')
-  async findMember(@Param('id') id: string) {
-    return this.membershipsService.findMember(id);
-  }
-
-  @Put('members/:id')
-  async updateMember(@Param('id') id: string, @Body() dto: UpdateMemberDto) {
-    return this.membershipsService.updateMember(id, dto);
-  }
-
-  @Delete('members/:id')
-  async deleteMember(@Param('id') id: string) {
-    return this.membershipsService.deleteMember(id);
-  }
-
-  @Get('members/user/:userId')
-  async findMemberByUser(@Param('userId') userId: string) {
-    return this.membershipsService.findMemberByUser(userId);
+  @Delete(':id/hard')
+  async hardDelete(@Param('id') id: string) {
+    return this.membershipsService.hardDelete(id);
   }
 }
