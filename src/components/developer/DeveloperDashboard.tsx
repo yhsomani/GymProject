@@ -70,29 +70,6 @@ export const DeveloperDashboard: React.FC<DeveloperDashboardProps> = ({ activeTa
     }
   }, []);
 
-  // Load settings
-  const loadSettings = useCallback(async () => {
-    try {
-      const settings = await fetchSettings();
-      setSettingsForm({
-        contactInfo_phone: settings.contactInfo_phone || '',
-        contactInfo_whatsappUrl: settings.contactInfo_whatsappUrl || '',
-        contactInfo_address: settings.contactInfo_address || '',
-        contactInfo_instagram: settings.contactInfo_instagram || '',
-        contactInfo_instagramUrl: settings.contactInfo_instagramUrl || '',
-        contactInfo_mapUrl: settings.contactInfo_mapUrl || '',
-        footer_brandDesc: settings.footer_brandDesc || '',
-        footer_copy: settings.footer_copy || '',
-        contactOptions_eyebrow: settings.contactOptions_eyebrow || '',
-        contactOptions_titleHtml: settings.contactOptions_titleHtml || '',
-        facilities_eyebrow: settings.facilities_eyebrow || '',
-        facilities_titleHtml: settings.facilities_titleHtml || '',
-      });
-    } catch (err: any) {
-      console.error('Failed to load settings:', err);
-    }
-  }, []);
-
   // Load audit logs
   const loadAuditLogs = useCallback(async () => {
     try {
@@ -104,16 +81,93 @@ export const DeveloperDashboard: React.FC<DeveloperDashboardProps> = ({ activeTa
     }
   }, []);
 
+  // Load initial data on mount - wrapped in async function
   useEffect(() => {
-    loadData();
-    loadSettings();
-  }, [loadData, loadSettings]);
+    let isMounted = true;
+    const initializeData = async () => {
+      try {
+        const [data, settings] = await Promise.all([fetchLandingData(), fetchSettings()]);
+        if (isMounted) {
+          setLandingData(data);
+          // Initialize forms from live data
+          setHeroForm({
+            eyebrow: data.hero?.eyebrow || '',
+            titleLines: data.hero?.titleLines || ['', '', ''],
+            subtitle: data.hero?.subtitle || '',
+            badge: data.hero?.badge || { rating: '', stars: '', text: '' }
+          });
+          setAboutForm({
+            eyebrow: data.about?.eyebrow || '',
+            titleHtml: data.about?.titleHtml || '',
+            badge: data.about?.badge || { rating: '', text: '' }
+          });
+          setTimingsForm({
+            eyebrow: data.timings?.eyebrow || '',
+            titleHtml: data.timings?.titleHtml || '',
+            description: data.timings?.description || '',
+            closedNote: data.timings?.closedNote || ''
+          });
+          setPricingForm({
+            eyebrow: data.pricing?.eyebrow || '',
+            titleHtml: data.pricing?.titleHtml || '',
+            subtitle: data.pricing?.subtitle || ''
+          });
+          setBmiForm({
+            eyebrow: data.bmi?.eyebrow || '',
+            titleHtml: data.bmi?.titleHtml || '',
+            description: data.bmi?.description || ''
+          });
+          setReviewsForm({
+            eyebrow: data.reviews?.eyebrow || '',
+            titleHtml: data.reviews?.titleHtml || '',
+            overall: data.reviews?.overall || { rating: '', stars: '', count: '' }
+          });
+          setSettingsForm({
+            contactInfo_phone: settings.contactInfo_phone || '',
+            contactInfo_whatsappUrl: settings.contactInfo_whatsappUrl || '',
+            contactInfo_address: settings.contactInfo_address || '',
+            contactInfo_instagram: settings.contactInfo_instagram || '',
+            contactInfo_instagramUrl: settings.contactInfo_instagramUrl || '',
+            contactInfo_mapUrl: settings.contactInfo_mapUrl || '',
+            footer_brandDesc: settings.footer_brandDesc || '',
+            footer_copy: settings.footer_copy || '',
+            contactOptions_eyebrow: settings.contactOptions_eyebrow || '',
+            contactOptions_titleHtml: settings.contactOptions_titleHtml || '',
+            facilities_eyebrow: settings.facilities_eyebrow || '',
+            facilities_titleHtml: settings.facilities_titleHtml || '',
+          });
+        }
+      } catch (err: any) {
+        console.error('Failed to load landing data:', err);
+      } finally {
+        if (isMounted) {
+          setDataLoading(false);
+        }
+      }
+    };
+    initializeData();
+    return () => { isMounted = false; };
+  }, []);
 
+  // Load audit logs when switching to audit tab
   useEffect(() => {
     if (activeTab === 'audit') {
-      loadAuditLogs();
+      let isMounted = true;
+      const loadLogs = async () => {
+        try {
+          const data = await fetchAuditLogs(50, 0);
+          if (isMounted) {
+            setAuditLogs(data.logs);
+            setAuditTotal(data.total);
+          }
+        } catch (err: any) {
+          console.error('Failed to load audit logs:', err);
+        }
+      };
+      loadLogs();
+      return () => { isMounted = true; };
     }
-  }, [activeTab, loadAuditLogs]);
+  }, [activeTab]);
 
   const triggerNotification = (text: string, type: 'success' | 'error') => {
     setNotification({ text, type });
