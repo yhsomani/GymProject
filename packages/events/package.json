@@ -1,0 +1,16 @@
+{
+  "name": "@platform/events",
+  "version": "1.0.0",
+  "description": "Domain events for event-driven architecture",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@platform/types": "1.0.0"
+  },
+  "keywords": ["events", "domain-events", "event-bus"],
+  "license": "MIT"
+}
