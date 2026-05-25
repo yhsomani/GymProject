@@ -1,0 +1,13 @@
+{
+  "name": "@platform/types",
+  "version": "1.0.0",
+  "description": "Shared TypeScript types and interfaces",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest"
+  },
+  "keywords": ["types", "typescript", "shared"],
+  "license": "MIT"
+}
