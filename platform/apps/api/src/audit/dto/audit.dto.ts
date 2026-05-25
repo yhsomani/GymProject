@@ -1,17 +1,53 @@
-import { IsString, IsOptional, IsObject, IsDateString } from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsObject, IsDate } from 'class-validator';
+
+export enum AuditAction {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LOGIN = 'login',
+  LOGOUT = 'logout',
+  PERMISSION_CHANGE = 'permission_change',
+  ROLE_CHANGE = 'role_change',
+  SETTINGS_CHANGE = 'settings_change',
+  EXPORT = 'export',
+  IMPORT = 'import',
+}
+
+export enum AuditStatus {
+  SUCCESS = 'success',
+  FAILURE = 'failure',
+}
 
 export class CreateAuditLogDto {
   @IsString()
-  actorId: string;
+  tenantId?: string;
 
   @IsString()
-  action: string;
+  userId: string;
+
+  @IsEnum(AuditAction)
+  action: AuditAction;
 
   @IsString()
   resource: string;
 
+  @IsString()
+  resourceId: string;
+
+  @IsOptional()
   @IsObject()
-  diff?: Record<string, any>;
+  oldValue?: Record<string, any>;
+
+  @IsOptional()
+  @IsObject()
+  newValue?: Record<string, any>;
+
+  @IsOptional()
+  @IsObject()
+  metadata?: Record<string, any>;
+
+  @IsEnum(AuditStatus)
+  status: AuditStatus;
 
   @IsOptional()
   @IsString()
@@ -19,31 +55,35 @@ export class CreateAuditLogDto {
 
   @IsOptional()
   @IsString()
-  tenantId?: string;
+  userAgent?: string;
 }
 
-export class AuditQueryDto {
+export class QueryAuditLogDto {
   @IsOptional()
   @IsString()
-  actorId?: string;
+  tenantId?: string;
 
   @IsOptional()
   @IsString()
-  action?: string;
+  userId?: string;
+
+  @IsOptional()
+  @IsEnum(AuditAction)
+  action?: AuditAction;
 
   @IsOptional()
   @IsString()
   resource?: string;
 
   @IsOptional()
-  @IsDateString()
-  startDate?: string;
+  @IsDate()
+  startDate?: Date;
 
   @IsOptional()
-  @IsDateString()
-  endDate?: string;
+  @IsDate()
+  endDate?: Date;
 
   @IsOptional()
-  @IsString()
-  tenantId?: string;
+  @IsEnum(AuditStatus)
+  status?: AuditStatus;
 }

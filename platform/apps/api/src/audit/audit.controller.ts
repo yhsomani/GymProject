@@ -6,9 +6,10 @@ import {
   Query,
   Param,
   UseGuards,
+  Delete,
 } from '@nestjs/common';
-import { AuditService } from './audit.service';
-import { CreateAuditLogDto, AuditQueryDto } from './dto/audit.dto';
+import { AuditService } from './services/audit.service';
+import { CreateAuditLogDto, QueryAuditLogDto } from './dto/audit.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('audit')
@@ -22,7 +23,7 @@ export class AuditController {
   }
 
   @Get()
-  async findAll(@Query() query: AuditQueryDto) {
+  async findAll(@Query() query: QueryAuditLogDto) {
     return this.auditService.findAll(query);
   }
 
@@ -31,18 +32,26 @@ export class AuditController {
     return this.auditService.findOne(id);
   }
 
-  @Get('resource/:resource')
-  async findByResource(@Param('resource') resource: string, @Query() query: AuditQueryDto) {
-    return this.auditService.findByResource(resource, query);
+  @Get('user/:userId')
+  async findByUser(@Param('userId') userId: string) {
+    return this.auditService.findByUser(userId);
   }
 
-  @Get('actor/:actorId')
-  async findByActor(@Param('actorId') actorId: string, @Query() query: AuditQueryDto) {
-    return this.auditService.findByActor(actorId, query);
+  @Get('resource/:resource/:resourceId')
+  async findByResource(
+    @Param('resource') resource: string,
+    @Param('resourceId') resourceId: string,
+  ) {
+    return this.auditService.findByResource(resource, resourceId);
   }
 
-  @Get('verify/:id')
-  async verifyIntegrity(@Param('id') id: string) {
-    return this.auditService.verifyIntegrity(id);
+  @Get('tenant/:tenantId')
+  async findByTenant(@Param('tenantId') tenantId: string) {
+    return this.auditService.findByTenant(tenantId);
+  }
+
+  @Delete('cleanup/:days')
+  async deleteOlderThan(@Param('days') days: number) {
+    return this.auditService.deleteOlderThan(days);
   }
 }
